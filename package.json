@@ -1,0 +1,43 @@
+{
+  "name": "truerandom-generator",
+  "version": "1.0.0",
+  "description": "True Random Number Generator with Physical Entropy Sources",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win"
+  },
+  "keywords": [
+    "random",
+    "entropy",
+    "trng",
+    "cryptography",
+    "security"
+  ],
+  "author": "TrueRandom",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.truerandom.generator",
+    "productName": "TrueRandom Generator",
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "files": [
+      "**/*",
+      "!**/*.md"
+    ]
+  }
+}

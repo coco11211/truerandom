@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrueRandom Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32">
+                    <circle cx="16" cy="16" r="14" fill="none" stroke="url(#gradient)" stroke-width="2"/>
+                    <path d="M8 16 L16 8 L24 16 L16 24 Z" fill="url(#gradient)"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00d4ff;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#7b2ff7;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>TrueRandom</h1>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Entropy Pool</span>
+                    <span class="stat-value" id="entropy-pool">0 bits</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Quality</span>
+                    <span class="stat-value" id="entropy-quality">--</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="section">
+                    <h3>Entropy Sources</h3>
+                    <div class="source-item">
+                        <div class="source-header">
+                            <label class="switch">
+                                <input type="checkbox" id="webcam-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span>Webcam Noise</span>
+                        </div>
+                        <div class="source-stats">
+                            <span class="source-rate" id="webcam-rate">0 b/s</span>
+                            <div class="quality-bar">
+                                <div class="quality-fill" id="webcam-quality"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="source-item">
+                        <div class="source-header">
+                            <label class="switch">
+                                <input type="checkbox" id="microphone-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span>Microphone Static</span>
+                        </div>
+                        <div class="source-stats">
+                            <span class="source-rate" id="microphone-rate">0 b/s</span>
+                            <div class="quality-bar">
+                                <div class="quality-fill" id="microphone-quality"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="source-item">
+                        <div class="source-header">
+                            <label class="switch">
+                                <input type="checkbox" id="timer-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                            <span>Chaotic Timers</span>
+                        </div>
+                        <div class="source-stats">
+                            <span class="source-rate" id="timer-rate">0 b/s</span>
+                            <div class="quality-bar">
+                                <div class="quality-fill" id="timer-quality"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Generation Settings</h3>
+                    <div class="form-group">
+                        <label>Output Format</label>
+                        <select id="output-format">
+                            <option value="hex">Hexadecimal</option>
+                            <option value="binary">Binary</option>
+                            <option value="decimal">Decimal</option>
+                            <option value="base64">Base64</option>
+                            <option value="uuid">UUID v4</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Data Type</label>
+                        <select id="data-type">
+                            <option value="bytes">Bytes</option>
+                            <option value="integer">Integer</option>
+                            <option value="float">Float (0-1)</option>
+                            <option value="range">Range</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="byte-count-group">
+                        <label>Byte Count</label>
+                        <input type="number" id="byte-count" value="32" min="1" max="1024">
+                    </div>
+
+                    <div class="form-group" id="range-group" style="display: none;">
+                        <label>Range Min</label>
+                        <input type="number" id="range-min" value="0">
+                        <label>Range Max</label>
+                        <input type="number" id="range-max" value="100">
+                    </div>
+
+                    <button class="btn btn-primary" id="generate-btn">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M8 4L12 8L8 12V9C5 9 3 11 2 14C3 10 5 6 8 5V4Z"/>
+                        </svg>
+                        Generate
+                    </button>
+                </div>
+
+                <div class="section">
+                    <h3>Whitening Algorithm</h3>
+                    <div class="form-group">
+                        <select id="whitening-algo">
+                            <option value="sha256">SHA-256</option>
+                            <option value="vonneumann">Von Neumann</option>
+                            <option value="xor">XOR Mixing</option>
+                            <option value="combined">Combined (Best)</option>
+                        </select>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Panel -->
+            <main class="center-panel">
+                <div class="visualization-section">
+                    <h2>Entropy Visualization</h2>
+                    <canvas id="entropy-canvas"></canvas>
+                    <div class="visualization-controls">
+                        <button class="btn-icon" id="vis-pause">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                <rect x="4" y="3" width="3" height="10"/>
+                                <rect x="9" y="3" width="3" height="10"/>
+                            </svg>
+                        </button>
+                        <button class="btn-icon" id="vis-clear">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M2 3h12v2H2zm1 3h10v8H3z"/>
+                            </svg>
+                        </button>
+                        <span class="vis-label">Real-time entropy stream</span>
+                    </div>
+                </div>
+
+                <div class="output-section">
+                    <div class="output-header">
+                        <h2>Generated Output</h2>
+                        <div class="output-actions">
+                            <button class="btn-icon" id="copy-btn" title="Copy to clipboard">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M4 2h8v2H4zm0 4h8v2H4zm0 4h5v2H4z"/>
+                                </svg>
+                            </button>
+                            <button class="btn-icon" id="save-btn" title="Save to file">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                    <path d="M2 2h10l2 2v10H2zm3 0v4h6V2zm1 8h4v4H6z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="output-display" id="output-display">
+                        <div class="placeholder">Generate random data to see output here</div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel -->
+            <aside class="right-panel">
+                <div class="section">
+                    <h3>Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-card-label">Total Generated</div>
+                            <div class="stat-card-value" id="total-generated">0</div>
+                            <div class="stat-card-unit">bytes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label">Generation Rate</div>
+                            <div class="stat-card-value" id="generation-rate">0</div>
+                            <div class="stat-card-unit">bytes/sec</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label">Bit Balance</div>
+                            <div class="stat-card-value" id="bit-balance">--</div>
+                            <div class="stat-card-unit">0s/1s ratio</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label">Chi-Square</div>
+                            <div class="stat-card-value" id="chi-square">--</div>
+                            <div class="stat-card-unit">p-value</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Entropy Tests</h3>
+                    <div class="test-results">
+                        <div class="test-item">
+                            <span class="test-name">Frequency Test</span>
+                            <span class="test-status" id="freq-test">--</span>
+                        </div>
+                        <div class="test-item">
+                            <span class="test-name">Runs Test</span>
+                            <span class="test-status" id="runs-test">--</span>
+                        </div>
+                        <div class="test-item">
+                            <span class="test-name">Serial Test</span>
+                            <span class="test-status" id="serial-test">--</span>
+                        </div>
+                        <div class="test-item">
+                            <span class="test-name">Poker Test</span>
+                            <span class="test-status" id="poker-test">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Quick Actions</h3>
+                    <button class="btn btn-secondary" id="test-entropy-btn">Run Full Test Suite</button>
+                    <button class="btn btn-secondary" id="export-stats-btn">Export Statistics</button>
+                    <button class="btn btn-secondary" id="clear-history-btn">Clear History</button>
+                </div>
+
+                <div class="section">
+                    <h3>System Info</h3>
+                    <div class="info-list">
+                        <div class="info-item">
+                            <span class="info-label">Webcam FPS</span>
+                            <span class="info-value" id="webcam-fps">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Audio Sample Rate</span>
+                            <span class="info-value" id="audio-rate">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Timer Resolution</span>
+                            <span class="info-value" id="timer-resolution">--</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Hidden video/audio elements -->
+        <video id="webcam-video" style="display: none;" autoplay></video>
+        <canvas id="webcam-canvas" style="display: none;"></canvas>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="entropy-engine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
